@@ -1,0 +1,51 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Song {
+  id        String   @id @default(uuid())
+  title     String
+  link      String?
+  maleKey   String?
+  femaleKey String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  setlistSongs SetlistSong[]
+}
+
+model Setlist {
+  id                 String   @id @default(uuid())
+  name               String
+  date               DateTime?
+  youtubePlaylistUrl String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  songs SetlistSong[]
+}
+
+model SetlistSong {
+  id         String @id @default(uuid())
+  setlistId  String
+  songId     String
+  order      Int
+  singerName String
+  keyUsed    String
+
+  setlist Setlist @relation(fields: [setlistId], references: [id])
+  song    Song    @relation(fields: [songId], references: [id])
+
+  @@unique([setlistId, songId, order])
+}
